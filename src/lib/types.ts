@@ -1,7 +1,7 @@
 export interface Envelope {
-  group: 'MARKET_SOURCE' | 'FINANCIAL_SOURCE' | 'NEWS_SOURCE'
+  group: 'MARKET_SOURCE' | 'FINANCIAL_SOURCE' | 'NEWS_SOURCE' | 'ALERT_SOURCE'
   source: string
-  kind: 'ticker' | 'stock' | 'stock_trade' | 'forex' | 'news'
+  kind: 'ticker' | 'stock' | 'stock_trade' | 'forex' | 'news' | 'alert'
   symbol: string
   ts: number
   data: Record<string, unknown>
@@ -108,6 +108,25 @@ export interface Prediction {
 export interface UniverseItem {
   symbol: string
   name: string
+}
+
+/** A paper order waiting for its price, from /api/trade/orders. */
+export interface PendingOrder {
+  id: number
+  symbol: string
+  group: string
+  side: 'buy' | 'sell'
+  type: 'limit' | 'stop'
+  qty: number
+  price: number
+  take_profit: number | null
+  stop_loss: number | null
+  status: 'pending' | 'filled' | 'cancelled' | 'rejected' | string
+  created_at: number
+  filled_at: number | null
+  fill_price: number | null
+  reason: string | null
+  oco: number | null
 }
 
 /** Paper-trading (simulated) portfolio from /api/trade/portfolio. */

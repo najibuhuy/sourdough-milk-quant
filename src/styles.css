@@ -20,6 +20,31 @@
   --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
 }
 
+/* the chart workspace's themes; dark is the app's own */
+:root[data-theme='black'] {
+  --page: #000000;
+  --surface-1: #0b0b0b;
+  --surface-2: #171716;
+  --grid: #1f1f1e;
+  --baseline: #2c2c2a;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --page: #f4f3ef;
+  --surface-1: #ffffff;
+  --surface-2: #ecebe6;
+  --text-primary: #1a1a19;
+  --text-secondary: #4a4943;
+  --text-muted: #6f6d66;
+  --grid: #e4e2db;
+  --baseline: #c9c7bf;
+  --border: rgba(0, 0, 0, 0.13);
+  --accent: #1f6fd0;
+  --up: #0a7d0a;
+  --down: #c93a3a;
+  --warn: #9a6400;
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -503,7 +528,7 @@ a { color: inherit; }
 .skeleton {
   height: 14px;
   border-radius: 6px;
-  background: linear-gradient(90deg, var(--surface-2) 25%, #2a2a28 50%, var(--surface-2) 75%);
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--grid) 50%, var(--surface-2) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }
@@ -574,3 +599,37 @@ a { color: inherit; }
 .side-btn.on-sell { background: var(--down); color: #2a0808; }
 .run-btn.ghost { background: var(--surface-2); color: var(--text-secondary); border-color: var(--border); }
 .run-btn.sell { background: var(--down); border-color: var(--down); }
+
+/* ---------- beside the full-window chart ---------- */
+.app.full .sidebar { width: 52px; padding: 14px 6px; align-items: center; }
+.app.full .nav-text,
+.app.full .brand { display: none; }
+.app.full .nav-link { padding: 9px; }
+.app.full .sidebar-footer { padding: 6px; }
+.app.full .main { padding: 0; height: 100vh; overflow: hidden; }
+
+/* ---------- alerts that fired ---------- */
+.fired { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: flex; flex-direction: column; gap: 8px; width: 320px; }
+.fired > div {
+  display: flex;
+  align-items: flex-start;
+  background: var(--surface-1);
+  border: 1px solid var(--warn);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  padding: 10px 12px;
+}
+.fired > div > button:first-child {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.fired b { font-family: var(--font-mono); font-size: 12px; }

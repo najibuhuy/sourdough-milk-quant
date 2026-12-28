@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { fetchPortfolio, fetchQuote, postDeposit, postOrder } from '../lib/api'
-import type { Portfolio } from '../lib/types'
+import { Link } from 'react-router-dom'
+import {
+  cancelOrder, fetchOrders, fetchPortfolio, fetchQuote, postDeposit, postOrder, postPendingOrder,
+} from '../lib/api'
+import type { PendingOrder, Portfolio } from '../lib/types'
 import { fmtPrice, fmtPct, timeAgo } from '../lib/format'
 import { SymbolSearch } from '../components/SymbolSearch'
 
@@ -21,6 +24,7 @@ export function Trade() {
   const [pf, setPf] = useState<Portfolio | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
+  const [orders, setOrders] = useState<PendingOrder[]>([])
 
   const load = useCallback(() => {
     fetchPortfolio()
@@ -29,6 +33,9 @@ export function Trade() {
         setErr(null)
       })
       .catch((e) => setErr(String(e?.message ?? e)))
+    fetchOrders()
+      .then((r) => setOrders(r.items))
+      .catch(() => {}) // the portfolio's answer says when the ledger is off
   }, [])
   useEffect(() => {
     load()
@@ -57,6 +64,10 @@ export function Trade() {
   const [symbol, setSymbol] = useState('')
   const [side, setSide] = useState<'buy' | 'sell'>('buy')
   const [qty, setQty] = useState('')
+  const [type, setType] = useState<'market' | 'limit' | 'stop'>('market')
+  const [price, setPrice] = useState('')
+  const [target, setTarget] = useState('')
+  const [stop, setStop] = useState('')
   const [est, setEst] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -82,18 +93,35 @@ export function Trade() {
   }, [symbol, group])
 
   const qtyNum = Number(qty)
-  const canSubmit = !busy && symbol.trim().length > 0 && Number.isFinite(qtyNum) && qtyNum > 0
+  const at = type === 'market' ? est : Number(price) || null
+  const canSubmit =
+    !busy && symbol.trim().length > 0 && Number.isFinite(qtyNum) && qtyNum > 0 && (type === 'market' || at !== null)
 
   const submit = async () => {
     if (!canSubmit) return
     setBusy(true)
     setErr(null)
     try {
-      const r = await postOrder({ symbol: symbol.trim().toUpperCase(), group, side, qty: qtyNum })
-      setMsg(
-        `${side === 'buy' ? 'Bought' : 'Sold'} ${r.qty} ${r.symbol} @ ${fmtPrice(r.price)} — total ${fmtPrice(r.total)}`,
-      )
+      const body = {
+        symbol: symbol.trim().toUpperCase(),
+        group,
+        side,
+        qty: qtyNum,
+        ...(side === 'buy' && Number(target) > 0 ? { take_profit: Number(target) } : {}),
+        ...(side === 'buy' && Number(stop) > 0 ? { stop_loss: Number(stop) } : {}),
+      }
+      if (type === 'market') {
+        const r = await postOrder(body)
+        setMsg(
+          `${side === 'buy' ? 'Bought' : 'Sold'} ${r.qty} ${r.symbol} @ ${fmtPrice(r.price)} — total ${fmtPrice(r.total)}`,
+        )
+      } else {
+        const r = await postPendingOrder({ ...body, type, price: Number(price) })
+        setMsg(`Waiting to ${r.side} ${r.qty} ${r.symbol} at ${fmtPrice(r.price)}`)
+      }
       setQty('')
+      setTarget('')
+      setStop('')
       load()
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e))
@@ -134,8 +162,8 @@ export function Trade() {
     <>
       <h1 className="page-title">Trade</h1>
       <p className="page-sub">
-        Paper trading — deposit virtual cash and place market orders filled at the live
-        quote. Nothing here touches a real broker.
+        Paper trading — deposit virtual cash and place market, limit and stop orders filled
+        at the live quote. Nothing here touches a real broker.
       </p>
       <div className="paper-banner">Simulated · no real money · local ledger</div>
 
@@ -192,7 +220,7 @@ export function Trade() {
 
         <div className="card">
           <h3>
-            Place order<span className="tag">MARKET</span>
+            Place order<span className="tag">{type.toUpperCase()}</span>
           </h3>
           <div className="trade-form col">
             <div className="trade-row">
@@ -246,9 +274,54 @@ export function Trade() {
                 onChange={(e) => setQty(e.target.value)}
               />
             </div>
+            <div className="trade-row">
+              <select
+                className="trade-input"
+                aria-label="Order type"
+                value={type}
+                onChange={(e) => setType(e.target.value as typeof type)}
+              >
+                <option value="market">Market: now</option>
+                <option value="limit">Limit: at this price or better</option>
+                <option value="stop">Stop: once this price is reached</option>
+              </select>
+              {type !== 'market' && (
+                <input
+                  className="trade-input"
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="Price"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                />
+              )}
+            </div>
+            {side === 'buy' && (
+              <div className="trade-row">
+                <input
+                  className="trade-input"
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="Take profit (optional)"
+                  value={target}
+                  onChange={(e) => setTarget(e.target.value)}
+                />
+                <input
+                  className="trade-input"
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="Stop loss (optional)"
+                  value={stop}
+                  onChange={(e) => setStop(e.target.value)}
+                />
+              </div>
+            )}
             <div className="pair-note">
-              {est !== null
-                ? `≈ ${fmtPrice(est)} × ${qty || '0'} = ${fmtPrice(est * (qtyNum || 0))}`
+              {at !== null
+                ? `≈ ${fmtPrice(at)} × ${qty || '0'} = ${fmtPrice(at * (qtyNum || 0))}${type !== 'market' && est !== null ? ` · now ${fmtPrice(est)}` : ''}`
                 : symbol.trim()
                   ? 'fetching live price…'
                   : 'pick a symbol to see the live price'}
@@ -258,11 +331,73 @@ export function Trade() {
               disabled={!canSubmit}
               onClick={submit}
             >
-              {busy ? 'Filling…' : `${side === 'buy' ? 'Buy' : 'Sell'} ${symbol.trim().toUpperCase()}`}
+              {busy ? 'Sending…' : `${side === 'buy' ? 'Buy' : 'Sell'} ${symbol.trim().toUpperCase()}`}
             </button>
           </div>
         </div>
       </div>
+
+      {orders.length > 0 && (
+        <div className="card" style={{ marginTop: 18 }}>
+          <h3>
+            Orders<span className="tag">{orders.filter((o) => o.status === 'pending').length} waiting</span>
+          </h3>
+          <div className="table-scroll">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>Symbol</th>
+                  <th>Order</th>
+                  <th className="num">Qty</th>
+                  <th className="num">Price</th>
+                  <th className="num">Target</th>
+                  <th className="num">Stop</th>
+                  <th>State</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {orders.map((o) => (
+                  <tr key={o.id}>
+                    <td>{timeAgo(o.created_at)}</td>
+                    <td style={{ fontWeight: 600 }}>
+                      {o.symbol}
+                      <div className="row-name">{o.group}</div>
+                    </td>
+                    <td>
+                      {o.side} {o.type}
+                    </td>
+                    <td className="num">{o.qty}</td>
+                    <td className="num">{fmtPrice(o.price)}</td>
+                    <td className="num">{o.take_profit !== null ? fmtPrice(o.take_profit) : '—'}</td>
+                    <td className="num">{o.stop_loss !== null ? fmtPrice(o.stop_loss) : '—'}</td>
+                    <td className={o.status === 'filled' ? 'delta-up' : 'muted-cell'} title={o.reason ?? undefined}>
+                      {o.status}
+                      {o.fill_price !== null ? ` at ${fmtPrice(o.fill_price)}` : o.reason ? `: ${o.reason}` : ''}
+                    </td>
+                    <td className="num">
+                      {o.status === 'pending' && (
+                        <button
+                          className="pin-x"
+                          title="cancel this order"
+                          onClick={() =>
+                            cancelOrder(o.id)
+                              .then(load)
+                              .catch((e) => setErr(e instanceof Error ? e.message : String(e)))
+                          }
+                        >
+                          cancel
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       <div className="card" style={{ marginTop: 18 }}>
         <h3>
@@ -287,7 +422,9 @@ export function Trade() {
               {pf.positions.map((p) => (
                 <tr key={`${p.group}-${p.symbol}`}>
                   <td style={{ fontWeight: 600 }}>
-                    {p.symbol}
+                    <Link to={`/chart?group=${p.group}&symbol=${encodeURIComponent(p.symbol)}`} title="open its chart">
+                      {p.symbol}
+                    </Link>
                     <div className="row-name">{p.group}</div>
                   </td>
                   <td className="num">{p.qty}</td>

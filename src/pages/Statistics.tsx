@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useMarket } from '../state/store'
 import { fetchHistory, createPrediction } from '../lib/api'
 import { METHODS, methodByKey, type MethodResult } from '../lib/indicators'
@@ -247,6 +247,11 @@ export function Statistics() {
               <span className="tag">{activeInst.name}</span>
             ) : (
               <span className="tag">{GROUP_META[group].label}</span>
+            )}
+            {activeSymbol && (
+              <Link className="tag" to={`/chart?group=${group}&symbol=${encodeURIComponent(activeSymbol)}`}>
+                open in Chart
+              </Link>
             )}
           </h3>
 

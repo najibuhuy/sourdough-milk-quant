@@ -7,6 +7,7 @@ import {
 } from 'react'
 import type { Envelope, ForexRate, Instrument, NewsItem } from '../lib/types'
 import { wsUrl } from '../lib/api'
+import { onAlertEnvelope } from '../lib/fired'
 
 const HISTORY_LEN = 120
 const NEWS_LEN = 150
@@ -152,7 +153,9 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       }
       ws.onmessage = (e) => {
         try {
-          dispatch({ type: 'event', env: JSON.parse(e.data as string) })
+          const env = JSON.parse(e.data as string) as Envelope
+          if (env.kind === 'alert') onAlertEnvelope(env)
+          else dispatch({ type: 'event', env })
         } catch {
           /* ignore malformed frames */
         }

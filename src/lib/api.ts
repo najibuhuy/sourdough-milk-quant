@@ -1,6 +1,7 @@
 import type {
   Candle,
   EconEvent,
+  PendingOrder,
   Portfolio,
   Prediction,
   Quote,
@@ -12,7 +13,11 @@ const API_BASE = import.meta.env.VITE_API_URL ?? ''
 
 export async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`)
-  if (!res.ok) throw new Error(`${path}: ${res.status}`)
+  if (!res.ok) {
+    // the backend's own words, where it has any
+    const data = await res.json().catch(() => null)
+    throw new Error(typeof data?.error === 'string' ? data.error : `${path}: ${res.status}`)
+  }
   return res.json() as Promise<T>
 }
 
@@ -106,8 +111,31 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
 export const postDeposit = (amount: number, note?: string) =>
   postJson<{ id: number; amount: number }>('/api/trade/deposit', { amount, note })
 
-export const postOrder = (body: { symbol: string; group: string; side: 'buy' | 'sell'; qty: number }) =>
+export interface NewOrder {
+  symbol: string
+  group: string
+  side: 'buy' | 'sell'
+  qty: number
+  /** sold at when reached, one cancelling the other; for buys */
+  take_profit?: number
+  stop_loss?: number
+}
+
+export const postOrder = (body: NewOrder) =>
   postJson<{ id: number; symbol: string; side: string; qty: number; price: number; total: number }>(
     '/api/trade/order',
     body,
   )
+
+export const postPendingOrder = (body: NewOrder & { type: 'limit' | 'stop'; price: number }) =>
+  postJson<PendingOrder>('/api/trade/orders', body)
+
+export const fetchOrders = () => getJson<{ items: PendingOrder[] }>('/api/trade/orders')
+
+export async function cancelOrder(id: number): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/trade/orders/${id}`, { method: 'DELETE' })
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}))
+    throw new Error(data.error ?? `cancel failed (${res.status})`)
+  }
+}
