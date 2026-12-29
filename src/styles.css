@@ -171,7 +171,10 @@ a { color: inherit; }
 .ticker-card { display: flex; flex-direction: column; gap: 8px; }
 /* push the "Analyse" link to the bottom so spotlight cards fill their tile neatly */
 .ticker-card .analyze-link { margin-top: auto; }
-.ticker-head { display: flex; justify-content: space-between; align-items: baseline; }
+.ticker-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 12px; }
+/* a select is as wide as its longest option: take the room there is instead,
+   and a line of its own where that is too little */
+.ticker-head .crypto-select { flex: 1 1 110px; min-width: 0; max-width: max-content; }
 .ticker-sym { font-weight: 600; font-size: 13px; color: var(--text-secondary); }
 .ticker-src { font-size: 10px; color: var(--text-muted); }
 .ticker-price {
