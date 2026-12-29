@@ -163,7 +163,7 @@ a { color: inherit; }
   .home-grid6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .home-grid6 { grid-template-columns: 1fr; }
+  .home-grid6 { grid-template-columns: minmax(0, 1fr); }
 }
 .home-news { margin-top: 18px; }
 
@@ -216,7 +216,7 @@ a { color: inherit; }
 /* full-width news feed flows into responsive columns */
 .news-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 0 24px;
   max-height: 520px;
   overflow-y: auto;
@@ -240,6 +240,8 @@ a { color: inherit; }
 
 /* ---------- stocks table ---------- */
 .table { width: 100%; border-collapse: collapse; }
+/* one wider than its card scrolls inside it, not the page */
+.card:has(> .table) { overflow-x: auto; }
 .table th {
   text-align: left;
   font-size: 11px;
@@ -340,7 +342,7 @@ a { color: inherit; }
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 18px;
   align-items: start;
 }
@@ -579,7 +581,7 @@ a { color: inherit; }
   margin: -8px 0 16px;
 }
 .trade-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.trade-form.col { flex-direction: column; align-items: stretch; }
+.trade-form.col { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
 .trade-row { display: flex; gap: 10px; }
 .trade-row > * { flex: 1; min-width: 0; }
 .trade-input {
@@ -592,6 +594,7 @@ a { color: inherit; }
   font-family: var(--font-mono);
   min-width: 120px;
 }
+.trade-row > .trade-input { min-width: 0; }
 .trade-input:focus { outline: none; border-color: var(--accent); }
 .side-toggle { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .side-btn {
@@ -612,7 +615,7 @@ a { color: inherit; }
 .app.full .main { padding: 0; height: 100vh; overflow: hidden; }
 
 /* ---------- alerts that fired ---------- */
-.fired { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: flex; flex-direction: column; gap: 8px; width: 320px; }
+.fired { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: flex; flex-direction: column; gap: 8px; width: min(320px, calc(100vw - 36px)); }
 .fired > div {
   display: flex;
   align-items: flex-start;
@@ -636,3 +639,16 @@ a { color: inherit; }
   cursor: pointer;
 }
 .fired b { font-family: var(--font-mono); font-size: 12px; }
+
+/* ---------- phones: the menu shrinks to its icons, as beside the chart ---------- */
+@media (max-width: 760px) {
+  .sidebar { width: 52px; padding: 14px 6px; align-items: center; }
+  .nav-text,
+  .brand { display: none; }
+  .nav-link { padding: 9px; }
+  .sidebar-footer { padding: 6px; }
+  .main { padding: 16px 12px 40px; }
+  .seg { flex-wrap: wrap; }
+  .stat-controls label,
+  .stat-controls select { max-width: 100%; }
+}
