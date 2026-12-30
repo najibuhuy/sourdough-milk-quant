@@ -1,0 +1,90 @@
+/* The Quant Lab */
+.lab { display: flex; flex-direction: column; gap: 14px; }
+.lab .page-sub { margin-bottom: 0; }
+.lab .cw-tabs { margin: 0; overflow-x: auto; scrollbar-width: none; }
+.lab .cw-tabs button { white-space: nowrap; }
+.lab .cw-chips { margin: 0; align-items: center; }
+.lab-markets button { display: inline-flex; align-items: center; gap: 5px; }
+.lab-hit { width: 100%; background: none; border: none; color: inherit; font: inherit; text-align: left; }
+.lab-hit:hover:not(:disabled) { background: var(--surface-2); }
+.lab-hit:disabled { opacity: 0.4; cursor: default; }
+.lab-hit .cw-ell { flex: 1; }
+
+.lab-form { display: flex; flex-direction: column; gap: 12px; }
+.lab-fields { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+.lab-fields label { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--text-muted); max-width: 100%; }
+.lab-fields label.cw-check { flex-direction: row; align-items: center; padding-bottom: 7px; font-size: 12px; }
+.lab-fields .cw-num { width: 96px; }
+.lab-fields select { max-width: 100%; }
+.lab-about { margin: 0; font-size: 12.5px; color: var(--text-secondary); }
+.lab-form details summary { cursor: pointer; font-size: 12.5px; color: var(--text-secondary); }
+.lab-form details[open] summary { margin-bottom: 10px; }
+
+.lab-verdict { margin: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.lab-verdict li { display: flex; gap: 8px; align-items: baseline; }
+.lab-verdict li::before { content: '•'; color: var(--text-muted); }
+.lab-verdict li.good::before { content: '✓'; color: var(--up); }
+.lab-verdict li.bad::before { content: '!'; color: var(--warn); font-weight: 700; }
+
+.lab .cw-stats { overflow: visible; }
+.lab .cw-stats.big b { font-size: 18px; }
+.lab-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; }
+.lab-cols > * { min-width: 0; }
+
+.lab-fig { margin: 0; min-width: 0; }
+.lab-fig > div { overflow: hidden; }
+.lab-fig + .lab-fig { margin-top: 12px; }
+.lab-fig figcaption { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.lab-fig figcaption b { color: var(--text-primary); }
+.lab-fig figcaption i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.lab-fig .num, .lab-map td, .lab-map .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.lab-fig svg { display: block; cursor: crosshair; }
+.lab-fig text { font-size: 10.5px; fill: var(--text-muted); font-family: var(--font-mono); }
+
+.lab-scroll { overflow: auto; max-height: 460px; }
+.lab-map { border-collapse: separate; border-spacing: 2px; font-size: 11.5px; }
+.lab-map th { font-weight: 500; color: var(--text-muted); padding: 2px 6px; text-align: left; white-space: nowrap; }
+.lab-map th.num { text-align: right; }
+.lab-map td { text-align: right; padding: 0; min-width: 46px; height: 24px; border-radius: 3px; padding: 0 6px; }
+.lab-map td.best { outline: 2px solid var(--text-primary); }
+.lab-map td button { all: unset; cursor: pointer; display: block; width: 100%; }
+.lab-map td button:focus-visible { outline: 2px solid var(--accent); }
+
+/* the calculators: a list beside a form, or a drop-down where there's no room */
+.lab { --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; }
+:root[data-theme='light'] .lab { --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; }
+.lab-tools { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
+.lab-list { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 24px); }
+.lab-list > div { overflow-y: auto; }
+.lab-list h4 { margin: 10px 0 4px; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.lab-list section:first-child h4 { margin-top: 0; }
+.lab-list button { display: block; width: 100%; padding: 5px 8px; border: none; border-radius: 6px; background: none; color: var(--text-secondary); font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
+.lab-list button:hover { background: var(--surface-2); }
+.lab-list button.on { background: var(--surface-2); color: var(--text-primary); font-weight: 600; }
+.lab-choose { display: none; }
+.lab-title { margin: 0 0 4px; font-size: 16px; }
+.lab-wide { width: 260px; max-width: 100%; }
+.lab [aria-invalid='true'] { border-color: var(--down); }
+.lab-against { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--text-muted); }
+.lab-table { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 12.5px; }
+.lab-table > .lab-scroll { max-width: 100%; max-height: 340px; }
+.lab-table th { padding: 0 6px 4px 0; font-size: 11.5px; font-weight: 500; color: var(--text-muted); text-align: left; white-space: nowrap; }
+.lab-table td { padding: 0 6px 4px 0; }
+.lab-table td .trade-input { width: 176px; }
+.lab-table td .cw-num { width: 104px; }
+.lab .lab-long { grid-column: span 2; }
+.lab section.card > .lab-about { margin-bottom: 10px; }
+.lab section.card > .lab-fig + .lab-about { margin: 8px 0 0; }
+
+.lab-bars { display: grid; grid-template-columns: fit-content(200px) minmax(0, 1fr) auto; gap: 6px 10px; font-size: 12.5px; }
+.lab-bars > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+.lab-bars i { position: relative; height: 12px; }
+.lab-bars.both i::before { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; border-left: 1px solid var(--baseline); }
+.lab-bars s { position: absolute; top: 0; bottom: 0; min-width: 1px; border-radius: 3px; background: var(--accent); }
+.lab-bars b { min-width: 58px; text-align: right; font-weight: 500; }
+
+@media (max-width: 1000px) {
+  .lab-tools { grid-template-columns: minmax(0, 1fr); }
+  .lab-list { display: none; }
+  .lab-choose { display: block; }
+}

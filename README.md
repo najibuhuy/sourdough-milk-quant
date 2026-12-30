@@ -56,12 +56,27 @@ only while a chart that shows them is open.
 Order flow (book heatmap, big trades, absorption, liquidations) is recorded from
 the moment its indicator is on a chart; exchanges have no history of it.
 
+## Quant Lab
+
+`/lab` tests trading rules on past prices (`/lab?tab=portfolio`, `pricing`, `stats`
+and `valuation` hold the calculators). The backend does all the calculating.
+
+```
+src/lab/                asks the backend, and reads its catalogue of calculators
+src/components/lab/     the forms, charts and tables
+```
+
+Forms and results are drawn from `/api/quant/catalogue`, so a new calculator needs
+no change here. What there is, its limits and where the list came from are in the
+backend's `docs/quant-lab.md`.
+
 ## Tests
 
 ```bash
 bun test                     # everything
 bun test tests/chart         # scales, drawings, line alerts, order flow, sessions
 bun test tests/pine          # the Pine engine
+bun test tests/lab           # Quant Lab's forms and results
 ```
 
 ## How data flows

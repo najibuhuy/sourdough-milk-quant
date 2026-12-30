@@ -37,6 +37,7 @@ const ICONS: Record<string, string> = {
   next: "<path d='M4 3v10l6.5-5zM12.5 3v10' fill='currentColor'/>",
   prev: "<path d='M12 3v10L5.5 8zM3.5 3v10' fill='currentColor'/>",
   x: "<path d='m4 4 8 8M12 4l-8 8'/>",
+  check: "<path d='m3 8.5 3.2 3.2L13 5'/>",
   plus: "<path d='M8 3v10M3 8h10'/>",
   minus: "<path d='M3 8h10'/>",
   dots: "<circle cx='3.5' cy='8' r='1' fill='currentColor'/><circle cx='8' cy='8' r='1' fill='currentColor'/><circle cx='12.5' cy='8' r='1' fill='currentColor'/>",

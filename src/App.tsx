@@ -12,6 +12,7 @@ const Chart = lazy(() => import('./pages/Chart').then((m) => ({ default: m.Chart
 const Screener = lazy(() => import('./pages/Screener').then((m) => ({ default: m.Screener })))
 const Heatmap = lazy(() => import('./pages/Heatmap').then((m) => ({ default: m.Heatmap })))
 const Options = lazy(() => import('./pages/Options').then((m) => ({ default: m.Options })))
+const Lab = lazy(() => import('./pages/Lab').then((m) => ({ default: m.Lab })))
 
 function ConnStatus() {
   const { connected } = useMarket()
@@ -29,6 +30,7 @@ const MENUS = [
   { to: '/screener', label: 'Screener', icon: '≡' },
   { to: '/heatmap', label: 'Heatmap', icon: '▦' },
   { to: '/options', label: 'Options', icon: 'Γ' },
+  { to: '/lab', label: 'Quant Lab', icon: '⚗' },
   { to: '/statistics', label: 'Statistics', icon: '∿' },
   { to: '/learning', label: 'Learning', icon: '✎' },
   { to: '/trade', label: 'Trade', icon: '⇅' },
@@ -68,6 +70,7 @@ export default function App() {
               <Route path="/screener" element={<Screener />} />
               <Route path="/heatmap" element={<Heatmap />} />
               <Route path="/options" element={<Options />} />
+              <Route path="/lab" element={<Lab />} />
               <Route path="/statistics" element={<Statistics />} />
               <Route path="/learning" element={<Learning />} />
               <Route path="/trade" element={<Trade />} />
